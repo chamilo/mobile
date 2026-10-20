@@ -24,8 +24,14 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Chamilo can use the camera when a course activity asks you to take a photo or video to submit to your campus.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to unlock a remembered Chamilo session.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Chamilo can use the microphone when a course activity asks you to record audio to submit to your campus.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Chamilo can access your photos when you choose a file to submit to your campus.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
