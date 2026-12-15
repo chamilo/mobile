@@ -60,6 +60,30 @@ describe("AuthApiService", () => {
     )
   })
 
+  it("retries one temporary network failure when restoring the current profile", async () => {
+    const request = vi
+      .fn()
+      .mockRejectedValueOnce(new HttpClientError("network", "Connection interrupted"))
+      .mockResolvedValueOnce({ status: 200, headers: {}, data: profile })
+    const service = new AuthApiService({ request } as HttpClient)
+
+    await expect(service.getCurrentUser("jwt")).resolves.toEqual(profile)
+    expect(request).toHaveBeenCalledTimes(2)
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: "GET", path: "/api/me", timeoutMs: 15_000 }),
+    )
+  })
+
+  it("does not retry an expired or revoked token", async () => {
+    const request = vi.fn().mockRejectedValue(new HttpClientError("http", "Unauthorized", 401))
+    const service = new AuthApiService({ request } as HttpClient)
+
+    await expect(service.getCurrentUser("jwt")).rejects.toMatchObject({
+      code: "session_expired",
+    })
+    expect(request).toHaveBeenCalledTimes(1)
+  })
+
   it("rejects incomplete profile responses", async () => {
     const request = vi.fn().mockResolvedValue({ status: 200, headers: {}, data: { id: 7 } })
     const service = new AuthApiService({ request } as HttpClient)

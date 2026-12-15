@@ -83,6 +83,20 @@ function prepareAuthenticatedStores() {
 }
 
 describe("courses store", () => {
+  it("keeps the chosen tab while navigating away and resets it with the session", () => {
+    const store = useCoursesStore()
+    store.selectedCourseTab = "direct"
+    store.selectedSessionPeriod = "past"
+
+    // CoursesView can unmount/remount without resetting the Pinia store.
+    expect(useCoursesStore().selectedCourseTab).toBe("direct")
+    expect(useCoursesStore().selectedSessionPeriod).toBe("past")
+
+    store.clearActiveOverview()
+    expect(store.selectedCourseTab).toBe("sessions")
+    expect(store.selectedSessionPeriod).toBe("current")
+  })
+
   beforeEach(() => {
     setActivePinia(createPinia())
     resetCoursesDependencies()

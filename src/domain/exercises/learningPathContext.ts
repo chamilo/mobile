@@ -98,7 +98,7 @@ export function parseLearningPathQuizContentUrl(
 
   if (url.origin !== "https://mobile.invalid") return null
 
-  const match = url.pathname.match(/^\/resources\/exercise\/\d+\/(\d+)\/player$/)
+  const match = url.pathname.match(/^\/resources\/exercise\/\d+\/(\d+)\/(?:player|overview)$/)
   const exerciseId = positiveInteger(match?.[1] ?? null)
   const learningPathId = positiveInteger(url.searchParams.get("learnpath_id"))
   const learningPathItemId = positiveInteger(url.searchParams.get("learnpath_item_id"))

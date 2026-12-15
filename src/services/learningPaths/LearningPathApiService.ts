@@ -261,7 +261,7 @@ export class LearningPathApiService {
     }
   }
 
-  async getContent(path: string): Promise<Blob> {
+  async getContent(path: string, signal?: AbortSignal, timeoutMs = 30_000): Promise<Blob> {
     try {
       const response = await this.httpClient.request<Blob>({
         method: "GET",
@@ -270,7 +270,8 @@ export class LearningPathApiService {
           Accept: "*/*",
         },
         responseType: "blob",
-        timeoutMs: 30_000,
+        timeoutMs,
+        signal,
       })
 
       if (!(response.data instanceof Blob)) {

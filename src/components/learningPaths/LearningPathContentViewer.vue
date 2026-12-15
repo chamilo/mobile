@@ -15,6 +15,7 @@ const props = defineProps<{
   contentUrl?: string
   locale: string
   fallbackLocales: string[]
+  resolveHtmlImages?: (html: string, contentUrl: string, signal: AbortSignal) => Promise<string>
 }>()
 
 const emit = defineEmits<{
@@ -29,6 +30,12 @@ const textContent = ref("")
 const htmlContent = ref("")
 const preparedBlob = shallowRef<Blob | null>(null)
 let refreshSequence = 0
+let htmlImageController: AbortController | null = null
+
+function cancelHtmlImageLoading(): void {
+  htmlImageController?.abort()
+  htmlImageController = null
+}
 
 function revokeObjectUrl(): void {
   if (!objectUrl.value) return
@@ -40,6 +47,7 @@ function revokeObjectUrl(): void {
 async function refreshViewer(): Promise<void> {
   const sequence = ++refreshSequence
   preparing.value = true
+  cancelHtmlImageLoading()
   revokeObjectUrl()
   preparedBlob.value = null
   textContent.value = ""
@@ -57,11 +65,32 @@ async function refreshViewer(): Promise<void> {
     viewerKind.value = inspection.kind
 
     if (inspection.kind === "html") {
-      htmlContent.value = prepareResponsiveHtmlDocument(
+      const preparedHtml = prepareResponsiveHtmlDocument(
         inspection.textContent,
         props.locale,
         props.fallbackLocales,
       )
+      // Show the lesson immediately while authenticated images are prepared.
+      htmlContent.value = preparedHtml
+      preparing.value = false
+      if (props.resolveHtmlImages) {
+        const controller = new AbortController()
+        htmlImageController = controller
+        try {
+          const resolvedHtml = await props.resolveHtmlImages(
+            preparedHtml,
+            props.contentUrl ?? "",
+            controller.signal,
+          )
+          if (sequence !== refreshSequence) return
+          htmlContent.value = resolvedHtml
+        } catch {
+          if (sequence !== refreshSequence) return
+          htmlContent.value = preparedHtml
+        }
+      } else {
+        htmlContent.value = preparedHtml
+      }
       return
     }
 
@@ -89,13 +118,14 @@ async function refreshViewer(): Promise<void> {
 }
 
 watch(
-  () => [
-    props.blob,
-    props.item.id,
-    props.contentUrl ?? "",
-    props.locale,
-    JSON.stringify(props.fallbackLocales),
-  ] as const,
+  () =>
+    [
+      props.blob,
+      props.item.id,
+      props.contentUrl ?? "",
+      props.locale,
+      JSON.stringify(props.fallbackLocales),
+    ] as const,
   () => {
     void refreshViewer()
   },
@@ -104,6 +134,7 @@ watch(
 
 onBeforeUnmount(() => {
   refreshSequence += 1
+  cancelHtmlImageLoading()
   revokeObjectUrl()
 })
 </script>
@@ -147,7 +178,7 @@ onBeforeUnmount(() => {
       v-else-if="viewerKind === 'html'"
       :srcdoc="htmlContent"
       :title="item.title"
-      class="h-[72dvh] min-h-[360px] w-full bg-white"
+      class="block h-[72dvh] min-h-[360px] w-full min-w-0 max-w-full bg-white"
       sandbox="allow-same-origin"
       referrerpolicy="no-referrer"
     />
@@ -156,7 +187,7 @@ onBeforeUnmount(() => {
       v-else-if="viewerKind === 'frame'"
       :src="objectUrl"
       :title="item.title"
-      class="h-[72dvh] min-h-[360px] w-full bg-white"
+      class="block h-[72dvh] min-h-[360px] w-full min-w-0 max-w-full bg-white"
       sandbox="allow-same-origin"
       referrerpolicy="no-referrer"
     />

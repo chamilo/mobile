@@ -659,6 +659,7 @@ onBeforeUnmount(() => {
           :content-url="store.runtime.contentUrl ?? ''"
           :locale="localeStore.contentLocale"
           :fallback-locales="localeStore.contentFallbackLocales"
+          :resolve-html-images="store.resolveHtmlImages"
           @download="store.downloadCurrentContent"
         />
 

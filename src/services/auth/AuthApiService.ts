@@ -118,23 +118,35 @@ export class AuthApiService {
   }
 
   async getCurrentUser(token: string): Promise<CurrentUserProfile> {
-    try {
-      const response = await this.httpClient.request<unknown>({
-        method: "GET",
-        path: "/api/me",
-        headers: {
-          Accept: "application/ld+json",
-          Authorization: `Bearer ${token}`,
-        },
-      })
+    // The profile GET is idempotent. Retry one transient network failure before
+    // asking the caller to use the cached profile or recover the session.
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const response = await this.httpClient.request<unknown>({
+          method: "GET",
+          path: "/api/me",
+          timeoutMs: 15_000,
+          headers: {
+            Accept: "application/ld+json",
+            Authorization: `Bearer ${token}`,
+          },
+        })
 
-      return parseCurrentUserProfile(response.data)
-    } catch (error) {
-      if (error instanceof AuthServiceError) {
-        throw error
+        return parseCurrentUserProfile(response.data)
+      } catch (error) {
+        if (
+          attempt === 0 &&
+          error instanceof HttpClientError &&
+          (error.kind === "network" || error.kind === "timeout")
+        ) {
+          continue
+        }
+
+        if (error instanceof AuthServiceError) throw error
+        throw mapHttpError(error, "session_expired")
       }
-
-      throw mapHttpError(error, "session_expired")
     }
+
+    throw new AuthServiceError("server", "The campus profile could not be loaded.")
   }
 }

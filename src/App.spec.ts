@@ -26,5 +26,7 @@ describe("App", () => {
     expect(wrapper.text()).toContain("Connect to a campus")
     expect(wrapper.text()).toContain("Add a campus")
     expect(wrapper.text()).toContain("No campuses saved")
+    expect(wrapper.find("#main-content").classes()).toContain("overflow-x-clip")
+    expect(wrapper.find("#main-content").classes()).toContain("min-w-0")
   })
 })
