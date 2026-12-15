@@ -27,6 +27,45 @@ describe("exercise learning path context", () => {
     })
   })
 
+  it("parses the learning path quiz overview URL returned by the runtime provider", () => {
+    const launch = parseLearningPathQuizContentUrl(
+      "/resources/exercise/41/9/overview?cid=14&sid=0&gid=0&origin=learnpath&lp_init=1&learnpath_id=7&learnpath_item_id=12&learnpath_item_view_id=33&isStudentView=true",
+      7,
+      12,
+      "First lesson",
+    )
+
+    expect(launch).toEqual({
+      exerciseId: 9,
+      context: {
+        origin: "learnpath",
+        learningPathId: 7,
+        learningPathItemId: 12,
+        learningPathItemViewId: 33,
+        learningPathTitle: "First lesson",
+      },
+    })
+  })
+
+  it("rejects quiz URLs outside the verified player and overview routes", () => {
+    expect(
+      parseLearningPathQuizContentUrl(
+        "/resources/exercise/41/9/results?origin=learnpath&learnpath_id=7&learnpath_item_id=12",
+        7,
+        12,
+        "First lesson",
+      ),
+    ).toBeNull()
+    expect(
+      parseLearningPathQuizContentUrl(
+        "https://another-campus.invalid/resources/exercise/41/9/overview?origin=learnpath&learnpath_id=7&learnpath_item_id=12",
+        7,
+        12,
+        "First lesson",
+      ),
+    ).toBeNull()
+  })
+
   it("rejects a mismatched learning path item", () => {
     expect(
       parseLearningPathQuizContentUrl(

@@ -23,6 +23,7 @@ import { mergeScormRuntimeProgress } from "@/domain/learningPaths/scormProgressR
 import { shouldReuseScormPackageCache } from "@/domain/learningPaths/scormPackageCachePolicy"
 import { createAuthenticatedHttpClient } from "@/services/auth/createAuthenticatedHttpClient"
 import { createDocumentBlobPresenter } from "@/services/documents/DocumentBlobPresenter"
+import { inlineLearningPathHtmlImages } from "@/services/learningPaths/HtmlImageAssetResolver"
 import {
   LearningPathApiService,
   LearningPathServiceError,
@@ -842,6 +843,24 @@ export const useLearningPathRuntimeStore = defineStore("learningPathRuntime", ()
     }
   }
 
+  async function resolveHtmlImages(
+    html: string,
+    documentPath: string,
+    signal?: AbortSignal,
+  ): Promise<string> {
+    const campus = useCampusStore().selectedCampus
+    const api = service()
+    if (!campus || !api || !documentPath) return html
+
+    return inlineLearningPathHtmlImages(
+      html,
+      campus.baseUrl,
+      documentPath,
+      (path, requestSignal) => api.getContent(path, requestSignal, 15_000),
+      signal,
+    )
+  }
+
   async function openCurrentContent(): Promise<boolean> {
     const blob = contentBlob.value
     const item = currentItem.value
@@ -919,6 +938,7 @@ export const useLearningPathRuntimeStore = defineStore("learningPathRuntime", ()
     restart,
     openCurrentContent,
     downloadCurrentContent,
+    resolveHtmlImages,
     reset,
   }
 })
