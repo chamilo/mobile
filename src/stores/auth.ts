@@ -105,6 +105,8 @@ export const useAuthStore = defineStore("auth", () => {
 
     const nextProfile: CurrentUserProfile = {
       ...profile.value,
+      // Detach nested Vue proxies before storing the profile with structuredClone().
+      roles: [...profile.value.roles],
       locale,
     }
 
