@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue"
+import { computed, onMounted } from "vue"
 import { storeToRefs } from "pinia"
 import { useI18n } from "vue-i18n"
 import { useRouter } from "vue-router"
@@ -9,13 +9,10 @@ import SessionSection from "@/components/courses/SessionSection.vue"
 import EmptyState from "@/components/states/EmptyState.vue"
 import ErrorState from "@/components/states/ErrorState.vue"
 import LoadingState from "@/components/states/LoadingState.vue"
-import type { SessionPeriod } from "@/domain/courses/types"
 import { useAuthStore } from "@/stores/auth"
 import { useCampusStore } from "@/stores/campus"
 import { useCoursesStore } from "@/stores/courses"
 import { useOfflineCoursePacksStore } from "@/stores/offlineCoursePacks"
-
-type CourseTab = "sessions" | "direct"
 
 const { locale, t } = useI18n()
 const router = useRouter()
@@ -25,10 +22,17 @@ const coursesStore = useCoursesStore()
 const packsStore = useOfflineCoursePacksStore()
 const { profile } = storeToRefs(authStore)
 const { selectedCampus } = storeToRefs(campusStore)
-const { overview, status, errorCode, isStale, isRefreshing, cacheSavedAt, hasContent } =
-  storeToRefs(coursesStore)
-const activeTab = ref<CourseTab>("sessions")
-const activeSessionPeriod = ref<SessionPeriod>("current")
+const {
+  overview,
+  status,
+  errorCode,
+  isStale,
+  isRefreshing,
+  cacheSavedAt,
+  hasContent,
+  selectedCourseTab: activeTab,
+  selectedSessionPeriod: activeSessionPeriod,
+} = storeToRefs(coursesStore)
 
 const errorDescription = computed(() =>
   errorCode.value ? t(`courses.errors.${errorCode.value}`) : t("courses.errors.server"),

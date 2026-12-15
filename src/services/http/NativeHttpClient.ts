@@ -12,7 +12,8 @@ import type {
 } from "@/services/http/HttpClient"
 import { HttpClientError } from "@/services/http/HttpClientError"
 
-const DEFAULT_TIMEOUT_MS = 10_000
+const DEFAULT_CONNECT_TIMEOUT_MS = 10_000
+const DEFAULT_READ_TIMEOUT_MS = 30_000
 
 function normalizeHeaders(headers: Record<string, string> | undefined): Record<string, string> {
   return Object.fromEntries(
@@ -168,15 +169,14 @@ export class NativeHttpClient implements HttpClient {
 
   async request<TData, TBody = unknown>(request: HttpRequest<TBody>): Promise<HttpResponse<TData>> {
     const url = buildRequestUrl(this.baseUrl, request)
-    const timeoutMs = request.timeoutMs ?? DEFAULT_TIMEOUT_MS
     const responseType = request.responseType ?? "json"
     const options: HttpOptions = {
       method: request.method,
       url: url.toString(),
       headers: buildRequestHeaders(this.baseUrl, request),
       data: request.body,
-      connectTimeout: timeoutMs,
-      readTimeout: timeoutMs,
+      connectTimeout: request.timeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS,
+      readTimeout: request.timeoutMs ?? DEFAULT_READ_TIMEOUT_MS,
       disableRedirects: true,
       responseType,
     }

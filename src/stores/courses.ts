@@ -2,7 +2,7 @@ import { computed, onScopeDispose, ref } from "vue"
 import { defineStore } from "pinia"
 
 import type { CampusProfile } from "@/domain/campus/types"
-import type { CoursesOverview } from "@/domain/courses/types"
+import type { CoursesOverview, SessionPeriod } from "@/domain/courses/types"
 import { registerCampusSessionDataCleaner } from "@/services/auth/CampusSessionDataCleaner"
 import { createAuthenticatedHttpClient } from "@/services/auth/createAuthenticatedHttpClient"
 import { browserCampusCacheRepository } from "@/services/cache/BrowserCampusCacheRepository"
@@ -26,6 +26,7 @@ import { useConnectivityStore } from "@/stores/connectivity"
 
 const COURSES_SNAPSHOT_KEY = "courses-overview-v1"
 
+export type CourseTab = "sessions" | "direct"
 export type CoursesStatus = "idle" | "loading" | "ready" | "error"
 export type CoursesStoreErrorCode =
   | CoursesErrorCode
@@ -87,6 +88,9 @@ export const useCoursesStore = defineStore("courses", () => {
   const isStale = ref(false)
   const isRefreshing = ref(false)
   const cacheSavedAt = ref<string | null>(null)
+  // Keep navigation choices when CoursesView unmounts; scope them to the active session.
+  const selectedCourseTab = ref<CourseTab>("sessions")
+  const selectedSessionPeriod = ref<SessionPeriod>("current")
 
   const hasContent = computed(
     () =>
@@ -105,6 +109,8 @@ export const useCoursesStore = defineStore("courses", () => {
     isStale.value = false
     isRefreshing.value = false
     cacheSavedAt.value = null
+    selectedCourseTab.value = "sessions"
+    selectedSessionPeriod.value = "current"
   }
 
   async function loadCachedOverview(
@@ -284,6 +290,8 @@ export const useCoursesStore = defineStore("courses", () => {
     isStale,
     isRefreshing,
     cacheSavedAt,
+    selectedCourseTab,
+    selectedSessionPeriod,
     hasContent,
     loadOverview,
     clearActiveOverview,

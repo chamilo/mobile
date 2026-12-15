@@ -191,7 +191,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="min-h-dvh bg-slate-100"
+    class="min-h-dvh w-full min-w-0 max-w-full overflow-x-clip overscroll-x-none bg-slate-100"
     @touchstart.passive="handleTouchStart"
     @touchend.passive="handleTouchEnd"
   >
@@ -208,7 +208,7 @@ onBeforeUnmount(() => {
 
     <main
       id="main-content"
-      class="mx-auto w-full max-w-screen-sm py-3 [padding-left:calc(0.75rem+env(safe-area-inset-left))] [padding-right:calc(0.75rem+env(safe-area-inset-right))]"
+      class="mx-auto w-full min-w-0 max-w-screen-sm overflow-x-clip py-3 [padding-left:calc(0.75rem+env(safe-area-inset-left))] [padding-right:calc(0.75rem+env(safe-area-inset-right))]"
       :class="
         showBottomNavigation
           ? 'pb-[calc(4.75rem+env(safe-area-inset-bottom))]'

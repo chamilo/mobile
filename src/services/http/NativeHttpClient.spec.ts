@@ -55,6 +55,22 @@ describe("NativeHttpClient", () => {
     })
   })
 
+  it("keeps a short connection timeout but allows slow native responses", async () => {
+    requestMock.mockResolvedValue({
+      status: 200,
+      data: { ok: true },
+      headers: {},
+      url: "https://campus.example.org/api/me",
+    })
+    const client = new NativeHttpClient("https://campus.example.org")
+
+    await client.request({ method: "GET", path: "/api/me" })
+
+    expect(requestMock).toHaveBeenCalledWith(
+      expect.objectContaining({ connectTimeout: 10_000, readTimeout: 30_000 }),
+    )
+  })
+
   it("adds the selected campus Origin to state-changing native requests", async () => {
     requestMock.mockResolvedValue({
       status: 200,
